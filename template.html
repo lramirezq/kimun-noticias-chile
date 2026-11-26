@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="1800">
+<meta name="referrer" content="no-referrer">
+<title>Kimün Noticias Chile</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='16' fill='%23fff'/><rect y='16' width='32' height='16' fill='%23d52b1e'/><rect width='12' height='16' fill='%230039a6'/><circle cx='6' cy='8' r='3' fill='%23fff'/></svg>">
+<style>
+:root{
+  --bg:#f6f4ef; --paper:#fff; --ink:#1b1b1b; --muted:#6b6b6b; --line:#e3dfd6;
+  --accent:#c8102e; --accent2:#0039a6; --chip:#efece5; --chip-on:#1b1b1b; --chip-on-ink:#fff;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#111214; --paper:#1a1b1e; --ink:#ececec; --muted:#9a9a9a; --line:#2c2d31;
+    --accent:#ff5a6e; --accent2:#7aa2ff; --chip:#25262a; --chip-on:#ececec; --chip-on-ink:#111;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
+header{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:16px;padding:14px 0 10px;flex-wrap:wrap}
+.brand{font:700 28px/1 Georgia,"Times New Roman",serif;letter-spacing:-.5px}
+.brand span{color:var(--accent)}
+.meta{color:var(--muted);font-size:13px}
+.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+input,select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input{width:220px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
+nav button{border:0;background:var(--chip);color:var(--ink);padding:6px 12px;border-radius:999px;font:500 14px/1.2 inherit;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--chip-on);color:var(--chip-on-ink)}
+h2{font:700 13px/1 inherit;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:28px 0 12px;border-top:2px solid var(--ink);padding-top:10px}
+.hero{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.hero .side{display:flex;flex-direction:column;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--chip);display:block}
+.card .b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{margin:0;font:700 18px/1.25 Georgia,"Times New Roman",serif}
+.card.big h3{font-size:28px}
+.card.small img{display:none}
+.card.small h3{font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.tag{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag b{color:var(--accent2);font-weight:600}
+.cat{background:var(--chip);border-radius:4px;padding:1px 6px}
+.also{font-size:12.5px;color:var(--muted);margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
+.also a{color:var(--accent2)}
+.also a:hover,.card h3 a:hover{text-decoration:underline}
+.more{display:block;margin:24px auto;padding:10px 22px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+footer{color:var(--muted);font-size:12.5px;padding:30px 0 50px;border-top:1px solid var(--line);margin-top:30px}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr}
+  .card.big h3{font-size:22px}
+  .tools{margin-left:0;width:100%}
+  input{flex:1;width:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="brand">Kimün <span>Noticias Chile</span></div>
+        <div class="meta" id="meta"></div>
+      </div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Buscar noticias…" aria-label="Buscar">
+        <select id="src" aria-label="Medio"><option value="">Todos los medios</option></select>
+      </div>
+    </div>
+    <nav id="cats"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<footer class="wrap">
+  Portal personal sin publicidad ni rastreo. Los titulares y extractos pertenecen a cada medio;
+  al hacer clic se abre la noticia completa en su sitio original. Se actualiza automáticamente cada 2 horas.
+</footer>
+
+<script>
+const DATA = /*__DATA__*/null;
+const $ = s => document.querySelector(s);
+const state = {cat: "Todas", src: "", q: "", limit: 60};
+const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const esc = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function ago(iso){
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "ahora";
+  if (m < 60) return `hace ${m} min`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `hace ${h} h`;
+  return new Date(iso).toLocaleDateString("es-CL", {day:"numeric", month:"short"});
+}
+
+function card(s, size = ""){
+  const img = s.image && size !== "small"
+    ? `<a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="${esc(s.image)}" alt="" onerror="this.remove()"></a>` : "";
+  const also = s.also && s.also.length
+    ? `<div class="also">También en: ${s.also.map(a => `<a href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.source)}</a>`).join(", ")}</div>` : "";
+  return `<article class="card ${size}">${img}<div class="b">
+    <div class="tag"><b>${esc(s.source)}</b><span>${ago(s.date)}</span><span class="cat">${esc(s.category)}</span></div>
+    <h3><a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></h3>
+    ${s.summary ? `<p>${esc(s.summary)}</p>` : ""}${also}</div></article>`;
+}
+
+function filtered(){
+  const q = norm(state.q).trim();
+  return DATA.stories.filter(s =>
+    (state.cat === "Todas" || s.category === state.cat) &&
+    (!state.src || s.source === state.src || (s.also||[]).some(a => a.source === state.src)) &&
+    (!q || norm(s.title + " " + s.summary).includes(q)));
+}
+
+function render(){
+  const list = filtered();
+  const main = $("#main");
+  if (!list.length){ main.innerHTML = `<p class="empty">No hay noticias con esos filtros.</p>`; return; }
+  let html = "";
+  let rest = list;
+  const browsing = state.cat === "Todas" && !state.src && !state.q;
+  if (browsing){
+    // Destacadas: lo que más medios están cubriendo en las últimas 12 horas
+    const recent = Date.now() - 12 * 3600e3;
+    const top = list.filter(s => new Date(s.date) > recent && s.also.length)
+      .sort((a, b) => b.also.length - a.also.length || new Date(b.date) - new Date(a.date)).slice(0, 5);
+    if (top.length){
+      const ids = new Set(top.map(s => s.id));
+      html += `<h2>Lo más cubierto</h2><section class="hero">${card(top[0], "big")}
+        <div class="side">${top.slice(1).map(s => card(s, "small")).join("")}</div></section>`;
+      rest = list.filter(s => !ids.has(s.id));
+    }
+  }
+  const title = state.q ? `Resultados para “${esc(state.q)}”` : (state.cat === "Todas" ? "Últimas noticias" : esc(state.cat));
+  html += `<h2>${title} · ${rest.length}</h2><section class="grid">${rest.slice(0, state.limit).map(s => card(s)).join("")}</section>`;
+  if (rest.length > state.limit) html += `<button class="more" id="more">Ver más noticias</button>`;
+  main.innerHTML = html;
+  const more = $("#more");
+  if (more) more.onclick = () => { state.limit += 60; render(); };
+}
+
+function init(){
+  $("#meta").textContent = `Actualizado ${DATA.updated} · ${DATA.stories.length} noticias de ${DATA.sources.length} medios`;
+  const cats = ["Todas", ...DATA.categories];
+  $("#cats").innerHTML = cats.map(c => `<button data-c="${esc(c)}" class="${c === state.cat ? "on" : ""}">${esc(c)}</button>`).join("");
+  $("#cats").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    state.cat = b.dataset.c; state.limit = 60;
+    document.querySelectorAll("#cats button").forEach(x => x.classList.toggle("on", x === b));
+    render(); window.scrollTo(0, 0);
+  };
+  $("#src").innerHTML += DATA.sources.map(s => `<option>${esc(s)}</option>`).join("");
+  $("#src").onchange = e => { state.src = e.target.value; state.limit = 60; render(); };
+  let t; $("#q").oninput = e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; state.limit = 60; render(); }, 150); };
+  render();
+}
+if (DATA) init(); else $("#main").innerHTML = `<p class="empty">Ejecuta aggregator.py para cargar noticias.</p>`;
+</script>
+</body>
+</html>

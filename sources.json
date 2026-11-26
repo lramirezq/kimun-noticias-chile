@@ -1,0 +1,23 @@
+[
+  {"name": "La Tercera", "url": "https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml"},
+  {"name": "Cooperativa", "url": "https://www.cooperativa.cl/noticias/site/tax/port/all/rss_3___1.xml"},
+  {"name": "Cooperativa", "url": "https://www.cooperativa.cl/noticias/site/tax/port/all/rss_1___1.xml"},
+  {"name": "Diario Financiero", "url": "https://www.df.cl/noticias/site/list/port/rss.xml"},
+  {"name": "ADN Radio", "url": "https://www.adnradio.cl/arc/outboundfeeds/rss/?outputType=xml"},
+  {"name": "Ciper", "url": "https://www.ciperchile.cl/feed/"},
+  {"name": "The Clinic", "url": "https://www.theclinic.cl/feed/"},
+  {"name": "El Ciudadano", "url": "https://www.elciudadano.com/feed/"},
+  {"name": "La Nación", "url": "https://www.lanacion.cl/feed/"},
+  {"name": "Ex-Ante", "url": "https://www.ex-ante.cl/feed/"},
+  {"name": "Publimetro", "url": "https://www.publimetro.cl/arc/outboundfeeds/rss/?outputType=xml"},
+  {"name": "La Cuarta", "url": "https://www.lacuarta.com/arc/outboundfeeds/rss/?outputType=xml"},
+  {"name": "Interferencia", "url": "https://interferencia.cl/rss.xml"},
+  {"name": "BioBioChile", "google_site": "biobiochile.cl"},
+  {"name": "Emol", "google_site": "emol.com"},
+  {"name": "T13", "google_site": "t13.cl"},
+  {"name": "24 Horas", "google_site": "24horas.cl"},
+  {"name": "CNN Chile", "google_site": "cnnchile.com"},
+  {"name": "El Mostrador", "google_site": "elmostrador.cl"},
+  {"name": "Meganoticias", "google_site": "meganoticias.cl"},
+  {"name": "El Desconcierto", "google_site": "eldesconcierto.cl"}
+]
