@@ -1,9 +1,14 @@
 name: Actualizar noticias
 
+# Cada ejecución busca noticias, publica el portal y luego espera 2 horas y
+# lanza la siguiente (auto-encadenamiento). Así no dependemos del programador
+# "schedule" de GitHub, que en este repositorio no estaba disparando.
+# El cron queda solo como respaldo para revivir la cadena si alguna vez se corta.
+
 on:
   schedule:
-    - cron: "23 */2 * * *"  # cada 2 horas (minuto 23 UTC; evitar la hora en punto, GitHub se satura)
-  workflow_dispatch:         # permite ejecutarlo a mano desde la pestaña Actions
+    - cron: "23 */6 * * *"  # respaldo: revive la cadena si se cortó
+  workflow_dispatch:         # manual desde la pestaña Actions (o la cadena)
   push:
     branches: [main]
     paths: ["aggregator.py", "template.html", "sources.json", ".github/workflows/update.yml"]
@@ -12,14 +17,14 @@ permissions:
   contents: write
   pages: write
   id-token: write
-
-concurrency:
-  group: update-news
-  cancel-in-progress: false
+  actions: write
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    concurrency:
+      group: update-news
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -48,3 +53,28 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  next:
+    # Espera 2 horas y lanza la próxima actualización.
+    needs: update
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Esperar 2 horas
+        run: sleep 7080
+      - name: Lanzar la siguiente actualización
+        run: |
+          # Si hay una ejecución más nueva en curso, ella mantiene la cadena: esta se retira
+          # para que nunca haya dos cadenas en paralelo.
+          newer=$(gh run list --workflow update.yml --limit 30 --json databaseId,status \
+            --jq "[.[] | select(.status != \"completed\" and .databaseId > ${{ github.run_id }})] | length")
+          if [ "$newer" -gt 0 ]; then
+            echo "Hay una ejecución más nueva en curso; ella continúa la cadena."
+          else
+            gh workflow run update.yml --ref main
+            echo "Próxima actualización lanzada."
+          fi
